@@ -61,6 +61,8 @@ public class MemberPaymentService {
         if (actorId != null) {
             // Thu tay trong khi link PayOS còn mở: huỷ link để thành viên không trả hai lần.
             cancelLinkQuietly(transaction, "Đã thu trực tiếp");
+            // Thành viên vừa trả qua PayOS: cancelLinkQuietly đã ghi nhận, không ghi lần hai.
+            if (transaction.isPaid()) return;
         }
         transaction.setPaid(true);
         // Ngày giao dịch thành ngày nhận tiền, để thu chi theo tháng phản ánh lúc tiền vào quỹ.
@@ -133,13 +135,22 @@ public class MemberPaymentService {
         return true;
     }
 
-    /** Huỷ link PayOS còn mở (khi xoá khoản hoặc thu tay); lỗi chỉ ghi log, không chặn thao tác chính. */
+    /**
+     * Huỷ link PayOS còn mở (khi xoá khoản, thu tay, đổi tài khoản); lỗi không chặn thao tác chính.
+     * PayOS từ chối huỷ thường vì thành viên vừa trả: khi đó ghi nhận luôn, nơi gọi xem lại {@code isPaid()}.
+     */
     public void cancelLinkQuietly(Transaction transaction, String reason) {
         if (transaction.isPaid() || transaction.getPayosOrderCode() == null || !payos.enabled()) return;
         try {
             payos.cancel(transaction.getPayosOrderCode(), reason);
         } catch (RuntimeException exception) {
             log.warn("Không huỷ được link PayOS {}: {}", transaction.getPayosOrderCode(), exception.getMessage());
+            try {
+                refresh(transaction);
+            } catch (RuntimeException unreachable) {
+                log.warn("Không hỏi được trạng thái link PayOS {}: {}", transaction.getPayosOrderCode(),
+                        unreachable.getMessage());
+            }
         }
     }
 }

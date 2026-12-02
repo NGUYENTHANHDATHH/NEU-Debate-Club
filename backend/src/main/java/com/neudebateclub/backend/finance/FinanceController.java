@@ -121,7 +121,7 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<TransactionResponse>> markPaid(
             @PathVariable UUID id,
             @CurrentUser UserPrincipal currentUser) {
-        Transaction transaction = transactionRepository.findById(id)
+        Transaction transaction = transactionRepository.findWithLockById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction", id.toString()));
         requireCanWrite(currentUser, transaction.getEvent() != null);
         memberPaymentService.settle(transaction, currentUser.getId(), "MARK_PAID");
@@ -147,7 +147,7 @@ public class FinanceController {
     }
 
     private Transaction ownTransaction(UUID id, UserPrincipal currentUser) {
-        Transaction transaction = transactionRepository.findById(id)
+        Transaction transaction = transactionRepository.findWithLockById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction", id.toString()));
         if (transaction.getMember() == null || !transaction.getMember().getId().equals(currentUser.getId())) {
             throw new ForbiddenException("Chỉ thành viên có khoản này mới thanh toán được");
@@ -193,10 +193,16 @@ public class FinanceController {
     public ResponseEntity<ApiResponse<Void>> delete(
             @PathVariable UUID id,
             @CurrentUser UserPrincipal currentUser) {
-        Transaction transaction = transactionRepository.findById(id)
+        Transaction transaction = transactionRepository.findWithLockById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction", id.toString()));
         requireCanWrite(currentUser, transaction.getEvent() != null);
+        boolean wasPaid = transaction.isPaid();
         memberPaymentService.cancelLinkQuietly(transaction, "Khoản thu đã bị xoá");
+        if (!wasPaid && transaction.isPaid()) {
+            // Trả về bình thường (không throw) để transaction commit và giữ lại khoản vừa được ghi nhận.
+            return ResponseEntity.status(409).body(ApiResponse.error(
+                    "Thành viên vừa trả khoản này qua PayOS nên không xoá; đã ghi nhận khoản thu"));
+        }
         transactionRepository.delete(transaction);
         record(currentUser, "DELETE", transaction);
         return ResponseEntity.ok(ApiResponse.success("Đã xóa giao dịch", null));

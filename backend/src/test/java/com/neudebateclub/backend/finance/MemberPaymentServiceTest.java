@@ -2,6 +2,7 @@ package com.neudebateclub.backend.finance;
 
 import com.neudebateclub.backend.activity.ActivityLogService;
 import com.neudebateclub.backend.common.enums.TransactionType;
+import com.neudebateclub.backend.common.exception.ValidationException;
 import com.neudebateclub.backend.notification.NotificationService;
 import com.neudebateclub.backend.user.User;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -126,5 +128,19 @@ class MemberPaymentServiceTest {
         verify(payos).cancel(eq(20L), anyString());
         service.cancelLinkQuietly(tx, "x");
         verify(payos, never()).cancel(eq(20L), eq("x"));
+    }
+
+    @Test
+    void cancelRefusedBecauseMemberJustPaidRecordsThePaymentOnce() {
+        Transaction tx = charge(30L, "200000");
+        doThrow(new ValidationException("PayOS từ chối yêu cầu")).when(payos).cancel(eq(30L), anyString());
+        when(payos.get(30L)).thenReturn(status("PAID"));
+
+        service.settle(tx, UUID.randomUUID(), "MARK_PAID");
+
+        assertTrue(tx.isPaid());
+        // Ghi nhận theo PayOS (actor null), không ghi thêm lần thu tay.
+        verify(notificationService).notifyMemberTransactions(List.of(tx), null);
+        verify(notificationService, never()).notifyMemberTransactions(eq(List.of(tx)), org.mockito.ArgumentMatchers.notNull());
     }
 }

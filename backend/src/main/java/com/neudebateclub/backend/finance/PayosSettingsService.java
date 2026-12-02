@@ -67,6 +67,7 @@ public class PayosSettingsService {
         // Link đang mở thuộc tài khoản cũ: huỷ bằng khoá cũ rồi bỏ, thành viên mở QR lại sẽ nhận link của tài khoản mới.
         for (Transaction transaction : transactionRepository.findAllByPaidFalseAndPayosOrderCodeIsNotNull()) {
             memberPaymentService.cancelLinkQuietly(transaction, "Doi tai khoan nhan");
+            if (transaction.isPaid()) continue; // vừa trả bằng tài khoản cũ: đã ghi nhận, giữ mã đơn
             transaction.setPayosOrderCode(null);
             transaction.setPayosCheckoutUrl(null);
             transaction.setPayosQrCode(null);

@@ -34,7 +34,16 @@ jobs:
           cache: maven
       - name: Backend tests
         working-directory: backend
-        run: sh mvnw -q -B test "-Dtest=*ControllerTest,*ServiceTest,RoleGuardTest" -Dsurefire.failIfNoSpecifiedTests=false
+        # Mọi lớp *Test (kể cả PayosClientTest, JwtServiceTest, GoogleLoginFlowTest). Hai test cần DB thật bị loại vì
+        # bước dưới cần DB trống: BackendApplicationTests (bước dưới đã kiểm tra app khởi động) và
+        # CmsPublishIntegrationTest (tự bỏ qua khi không có CMS_TEST_DATABASE_URL, đừng đặt biến đó ở đây).
+        run: sh mvnw -q -B test "-Dtest=!BackendApplicationTests"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24" # test .mjs import file .ts trực tiếp, cần Node >= 23.6
+      - name: Frontend tests
+        working-directory: frontend
+        run: node --test $(find src -name '*.test.mjs')
       # Khởi động backend profile prod trên DB trống: Flyway chạy mọi migration như prod,
       # Hibernate validate entity khớp schema. Lỗi ở đây thì không deploy.
       - name: Migration check (profile prod, DB trống)
