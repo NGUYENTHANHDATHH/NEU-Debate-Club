@@ -175,8 +175,8 @@ class FinanceControllerTest {
         Transaction linked = Transaction.builder().id(linkedId).type(TransactionType.EXPENSE)
                 .event(Event.builder().id(UUID.randomUUID()).build()).build();
         Transaction general = Transaction.builder().id(generalId).type(TransactionType.EXPENSE).build();
-        when(transactionRepository.findById(linkedId)).thenReturn(Optional.of(linked));
-        when(transactionRepository.findById(generalId)).thenReturn(Optional.of(general));
+        when(transactionRepository.findWithLockById(linkedId)).thenReturn(Optional.of(linked));
+        when(transactionRepository.findWithLockById(generalId)).thenReturn(Optional.of(general));
 
         controller.delete(linkedId, lead);
         verify(transactionRepository).delete(linked);
@@ -187,7 +187,7 @@ class FinanceControllerTest {
     @Test
     void deleteMissingTransactionIsNotFound() {
         UUID id = UUID.randomUUID();
-        when(transactionRepository.findById(id)).thenReturn(Optional.empty());
+        when(transactionRepository.findWithLockById(id)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> controller.delete(id, financeLead));
         verify(transactionRepository, never()).delete(any());
@@ -263,7 +263,7 @@ class FinanceControllerTest {
         User member = User.builder().id(UUID.randomUUID()).fullName("Trần Bình").build();
         Transaction unpaid = Transaction.builder().id(UUID.randomUUID()).type(TransactionType.INCOME).amount(new BigDecimal("200000"))
                 .description("Quỹ 2026").member(member).paid(false).transactionDate(LocalDate.parse("2026-01-01")).build();
-        when(transactionRepository.findById(unpaid.getId())).thenReturn(Optional.of(unpaid));
+        when(transactionRepository.findWithLockById(unpaid.getId())).thenReturn(Optional.of(unpaid));
 
         var response = controller.markPaid(unpaid.getId(), financeLead);
 
@@ -278,7 +278,7 @@ class FinanceControllerTest {
         User member = User.builder().id(UUID.randomUUID()).fullName("Trần Bình").build();
         Transaction unpaid = Transaction.builder().id(UUID.randomUUID()).type(TransactionType.INCOME).amount(new BigDecimal("200000"))
                 .description("Quỹ 2026").member(member).paid(false).build();
-        when(transactionRepository.findById(unpaid.getId())).thenReturn(Optional.of(unpaid));
+        when(transactionRepository.findWithLockById(unpaid.getId())).thenReturn(Optional.of(unpaid));
 
         assertThrows(ForbiddenException.class, () -> controller.payosLink(unpaid.getId(), financeLead));
         UserPrincipal self = UserPrincipal.builder().id(member.getId()).role(Role.MEMBER)
