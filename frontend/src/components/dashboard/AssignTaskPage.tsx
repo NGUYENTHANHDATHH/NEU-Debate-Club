@@ -35,7 +35,10 @@ const statusNames: Record<string, string> = {
 
 export function AssignTaskPage() {
   const { user } = useUserContext();
-  const department = (user?.department ?? "").toUpperCase();
+  const isBcn = (user?.role ?? "").toUpperCase() === "BCN";
+  // BCN không có thành viên thường trong ban của mình, nên được chọn ban nhận task.
+  const [pickedDepartment, setPickedDepartment] = useState("TRUYEN_THONG");
+  const department = isBcn ? pickedDepartment : (user?.department ?? "").toUpperCase();
   const [members, setMembers] = useState<Member[]>([]);
   const [events, setEvents] = useState<ClubEvent[]>([]);
   const [tasks, setTasks] = useState<BackendTask[]>([]);
@@ -71,8 +74,11 @@ export function AssignTaskPage() {
   );
 
   useEffect(() => {
+    // Bỏ kết quả của ban cũ khi BCN đổi ban trước lúc tải xong.
+    let stale = false;
     Promise.all([fetchMembers(), fetchEvents(), fetchTasks({ department })])
       .then(([loadedMembers, loadedEvents, loadedTasks]) => {
+        if (stale) return;
         setMembers(loadedMembers);
         setEvents(loadedEvents);
         setTasks(loadedTasks);
@@ -82,9 +88,14 @@ export function AssignTaskPage() {
             (member.department ?? "").toUpperCase() === department &&
             member.role !== "BCN",
         );
-        if (firstMember) setAssignedToId(firstMember.id);
+        setAssignedToId(firstMember?.id ?? "");
       })
-      .catch((error: Error) => toast.error(error.message));
+      .catch((error: Error) => {
+        if (!stale) toast.error(error.message);
+      });
+    return () => {
+      stale = true;
+    };
   }, [department]);
 
   async function submit(event: FormEvent) {
@@ -123,7 +134,9 @@ export function AssignTaskPage() {
   return (
     <PageFrame
       title="Giao task cho thành viên"
-      description="Chỉ hiển thị thành viên đang hoạt động trong ban của bạn. Dữ liệu được lưu trực tiếp vào PostgreSQL."
+      description={isBcn
+        ? "Chọn ban, rồi chọn thành viên đang hoạt động của ban đó."
+        : "Chỉ hiển thị thành viên đang hoạt động trong ban của bạn."}
     >
       <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
         <Section title="Thông tin nhiệm vụ" subtitle="Các trường tương ứng với bảng tasks.">
@@ -133,6 +146,14 @@ export function AssignTaskPage() {
             <textarea maxLength={5000} value={description} onChange={(e) => setDescription(e.target.value)}
               placeholder="Mô tả" rows={4} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
             <div className="grid gap-3 sm:grid-cols-2">
+              {isBcn && (
+                <label className="text-sm sm:col-span-2">Ban
+                  <select value={pickedDepartment} onChange={(e) => setPickedDepartment(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2">
+                    {Object.entries(departmentNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                  </select>
+                </label>
+              )}
               <label className="text-sm">Người nhận
                 <select required value={assignedToId} onChange={(e) => setAssignedToId(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2">

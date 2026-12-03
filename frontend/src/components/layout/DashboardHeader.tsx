@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Description as DialogDescription, Title as DialogTitle } from "@radix-ui/react-dialog";
-import { LogOut, Menu, Search } from "lucide-react";
+import { LogOut, Menu, Search, Wrench } from "lucide-react";
 import { useUserContext } from "@/context/userContext";
 import NotificationBell from "@/components/layout/NotificationBell";
 import { EnablePushButton } from "@/components/ui/EnablePushButton";
-import { visibleDashboardGroups, visibleQuickActions } from "@/constants/dashboard-modules";
+import { DASHBOARD_TOOLS, visibleDashboardGroups, visibleQuickActions } from "@/constants/dashboard-modules";
 
 const itemClass =
   "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm text-[#3F3F46] data-[selected=true]:bg-rose-50 data-[selected=true]:text-[#BE123C]";
@@ -68,6 +68,34 @@ export default function DashboardHeader({ navOpen, onOpenNav }: { navOpen: boole
             className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 text-sm font-medium text-[#BE123C] transition-colors hover:bg-rose-100"
             labelClassName="hidden md:inline"
           />
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger
+              aria-label="Công cụ"
+              title="Công cụ"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#52525B] hover:border-slate-300 hover:text-[#18181B]"
+            >
+              <Wrench className="h-5 w-5" aria-hidden />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="end"
+                sideOffset={8}
+                className="z-50 min-w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.2)]"
+              >
+                <DropdownMenu.Label className="px-3 py-1.5 text-xs font-semibold text-[#71717A]">Công cụ</DropdownMenu.Label>
+                {DASHBOARD_TOOLS.map((tool) => (
+                  <DropdownMenu.Item
+                    key={tool.path}
+                    onSelect={() => router.push(tool.path)}
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm text-[#3F3F46] outline-none data-[highlighted]:bg-rose-50 data-[highlighted]:text-[#BE123C]"
+                  >
+                    <tool.icon className="h-4 w-4" aria-hidden />
+                    {tool.name}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
           <NotificationBell />
           <DropdownMenu.Root>
             <DropdownMenu.Trigger
