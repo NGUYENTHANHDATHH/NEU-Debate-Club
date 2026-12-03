@@ -6,11 +6,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   reactCompiler: true,
   outputFileTracingRoot: path.join(__dirname, ".."),
-  // Ảnh CMS (/media/*) nằm trong MinIO; production do Caddy chuyển, dev không có Caddy nên Next chuyển hộ.
+  // Ảnh CMS (/media/*) nằm trong MinIO. Có Caddy (prod) thì Caddy chuyển trước; không có Caddy
+  // (pnpm dev, docker compose không overlay prod) thì Next chuyển hộ. MEDIA_ORIGIN đọc lúc build.
   async rewrites() {
-    return process.env.NODE_ENV === "development"
-      ? [{ source: "/media/:path*", destination: "http://localhost:9000/media/:path*" }]
-      : [];
+    const origin = process.env.MEDIA_ORIGIN || "http://localhost:9000";
+    return [{ source: "/media/:path*", destination: `${origin}/media/:path*` }];
   },
   // Keep the dashboard out of search results without naming it in robots.txt.
   async headers() {
