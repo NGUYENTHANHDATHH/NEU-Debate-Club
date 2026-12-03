@@ -11,7 +11,7 @@ import { isActiveNavPath, visibleDashboardGroups } from "@/constants/dashboard-m
 export default function SideBar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const { user } = useUserContext();
-  const navGroups = visibleDashboardGroups(user?.modules);
+  const navGroups = visibleDashboardGroups(user?.modules).filter((group) => group.title !== "Công cụ");
 
   return (
     <>

@@ -56,6 +56,15 @@ type DashboardNavItem = {
   module?: AdminModuleKey;
 };
 
+/** Công cụ: hiện ở dropdown trên header thay vì sidebar; vẫn nằm trong nav groups cho Ctrl K và phân quyền. */
+export const DASHBOARD_TOOLS: DashboardNavItem[] = [
+  { name: "Gửi mail hàng loạt", path: ROUTES.toolMail, icon: Mail },
+  { name: "Đồng hồ tranh biện", path: ROUTES.toolTimer, icon: Timer },
+  { name: "Bốc thăm & chia đội", path: ROUTES.toolDraw, icon: Shuffle },
+  { name: "Quét QR check-in", path: ROUTES.toolCheckin, icon: QrCode },
+  { name: "Thu chi của tôi", path: ROUTES.toolFinance, icon: Wallet },
+];
+
 // Nhóm theo việc cần làm, không theo vai trò; mục không có quyền sẽ bị ẩn.
 export const DASHBOARD_NAV_GROUPS: { title: string; items: DashboardNavItem[] }[] = [
   {
@@ -88,13 +97,7 @@ export const DASHBOARD_NAV_GROUPS: { title: string; items: DashboardNavItem[] }[
   {
     // Không gắn module: mọi thành viên đều dùng được.
     title: "Công cụ",
-    items: [
-      { name: "Gửi mail hàng loạt", path: ROUTES.toolMail, icon: Mail },
-      { name: "Đồng hồ tranh biện", path: ROUTES.toolTimer, icon: Timer },
-      { name: "Bốc thăm & chia đội", path: ROUTES.toolDraw, icon: Shuffle },
-      { name: "Quét QR check-in", path: ROUTES.toolCheckin, icon: QrCode },
-      { name: "Thu chi của tôi", path: ROUTES.toolFinance, icon: Wallet },
-    ],
+    items: DASHBOARD_TOOLS,
   },
   {
     title: "Tài chính & sự kiện",
