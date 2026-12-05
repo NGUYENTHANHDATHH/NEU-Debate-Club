@@ -6,8 +6,14 @@ import { toast } from "sonner";
 import { inputClass } from "@/components/dashboard/TransactionForm";
 import { ActionButton } from "@/components/ui/Dashboard/ActionButton";
 import { Section } from "@/components/ui/Dashboard/Section";
-import { fetchPayosAccount, updatePayosAccount, type PayosAccount } from "@/lib/api";
+import {
+  fetchPayosAccount,
+  updatePayosAccount,
+  type PayosAccount,
+} from "@/lib/api";
 
+const PAYOS_GUIDE_URL =
+  "https://payos.vn/docs/huong-dan-su-dung/tao-tai-khoan-payos";
 const EMPTY = { clientId: "", apiKey: "", checksumKey: "" };
 const FIELDS = [
   { key: "clientId", label: "Client ID" },
@@ -22,12 +28,19 @@ export function PayosAccountSection() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetchPayosAccount().then(setAccount, (error: Error) => toast.error(error.message));
+    fetchPayosAccount().then(setAccount, (error: Error) =>
+      toast.error(error.message),
+    );
   }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!window.confirm("Đổi tài khoản nhận tiền? Các mã QR đang mở của tài khoản cũ sẽ bị huỷ.")) return;
+    if (
+      !window.confirm(
+        "Đổi tài khoản nhận tiền? Các mã QR đang mở của tài khoản cũ sẽ bị huỷ.",
+      )
+    )
+      return;
     setSaving(true);
     try {
       setAccount(await updatePayosAccount(form));
@@ -44,29 +57,48 @@ export function PayosAccountSection() {
     <Section
       title="Tài khoản nhận tiền QR (PayOS)"
       subtitle={
-        account
-          ? account.enabled
-            ? `Đang nhận vào kênh PayOS có Client ID ${account.clientId}.`
-            : "Chưa cấu hình: thành viên chưa trả được bằng QR."
-          : "Đang tải..."
+        <>
+          {account
+            ? account.enabled
+              ? `Đang nhận vào kênh PayOS có Client ID ${account.clientId}.`
+              : "Chưa cấu hình: thành viên chưa trả được bằng QR."
+            : "Đang tải..."}{" "}
+          <a
+            href={PAYOS_GUIDE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[#18181B] underline underline-offset-2"
+          >
+            Xem hướng dẫn
+          </a>
+        </>
       }
     >
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-3">
         {FIELDS.map(({ key, label }) => (
-          <label key={key} className="space-y-1 text-sm font-medium text-[#18181B]">
+          <label
+            key={key}
+            className="space-y-1 text-sm font-medium text-[#18181B]"
+          >
             <span>{label}</span>
             <input
               required
               autoComplete="off"
               type={key === "clientId" ? "text" : "password"}
               value={form[key]}
-              onChange={(e) => setForm((current) => ({ ...current, [key]: e.target.value }))}
+              onChange={(e) =>
+                setForm((current) => ({ ...current, [key]: e.target.value }))
+              }
               className={inputClass}
             />
           </label>
         ))}
         <div className="sm:col-span-3">
-          <ActionButton type="submit" icon={<Save className="h-4 w-4" />} disabled={saving}>
+          <ActionButton
+            type="submit"
+            icon={<Save className="h-4 w-4" />}
+            disabled={saving}
+          >
             {saving ? "Đang lưu..." : "Đổi tài khoản"}
           </ActionButton>
         </div>
