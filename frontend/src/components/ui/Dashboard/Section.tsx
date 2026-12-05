@@ -2,7 +2,7 @@ import React, { ReactNode } from "react";
 
 type SectionProps = {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
