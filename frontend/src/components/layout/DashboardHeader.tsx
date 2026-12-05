@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Description as DialogDescription, Title as DialogTitle } from "@radix-ui/react-dialog";
-import { LogOut, Menu, Search, Wrench } from "lucide-react";
+import { Bug, LogOut, Menu, Search, Wrench } from "lucide-react";
 import { useUserContext } from "@/context/userContext";
 import NotificationBell from "@/components/layout/NotificationBell";
 import { EnablePushButton } from "@/components/ui/EnablePushButton";
@@ -68,6 +68,17 @@ export default function DashboardHeader({ navOpen, onOpenNav }: { navOpen: boole
             className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 text-sm font-medium text-[#BE123C] transition-colors hover:bg-rose-100"
             labelClassName="hidden md:inline"
           />
+          <a
+            href="https://forms.gle/VAGu8TgWLRhwz7G77"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Báo lỗi / Góp ý"
+            title="Báo lỗi / Góp ý"
+            className="flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-[#52525B] hover:border-slate-300 hover:text-[#18181B] md:w-auto md:px-3"
+          >
+            <Bug className="h-5 w-5" aria-hidden />
+            <span className="hidden md:inline">Báo lỗi</span>
+          </a>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger
               aria-label="Công cụ"
